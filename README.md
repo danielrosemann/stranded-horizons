@@ -197,3 +197,29 @@ Damit kannst du 1000 SpigotMC Maps aus deiner MineHub Zeit importieren. Unendlic
 2. Diese Woche: Feste Chunk Vergabe + Effizienz Formel implementieren
 3. Nächste Woche: Admin Panel von infra-pilot kopieren und als `/admin` wiederverwenden
 4. Danach: MC Import Python Skript
+## 5-minute quickstart
+
+```bash
+git clone https://github.com/danielrosemann/stranded-horizons.git
+cd stranded-horizons
+npm test
+docker compose up -d server
+```
+Or open the static game directly in your browser — vanilla JS canvas, no build step.
+
+## Supported tools and platforms
+
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=flat-square&logo=vercel&logoColor=white)
+
+## Resources
+
+- [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
+- [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+- [Cheat sheet](cheat-sheet.md)
+
+## Star history
+
+[![Star History Chart](https://api.star-history.com/svg?repos=danielrosemann/stranded-horizons&type=Date)](https://star-history.com/#danielrosemann/stranded-horizons&Date)
