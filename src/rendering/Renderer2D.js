@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
+import { drawCity } from './CityRenderer.js';
 
 // Renderer2D: faithful port of legacy render(). Draw order:
 // background -> pickups -> projectiles -> enemies -> player -> particles -> damage flash.
@@ -20,6 +21,7 @@ export function createRenderer2D(canvas) {
       ctx.fillStyle = '#0f1224';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    drawCity(ctx, state.arena, (x, y) => ({ x, y }));
     renderPickups(state);
     renderProjectiles(state);
     renderEnemies(state, assets);

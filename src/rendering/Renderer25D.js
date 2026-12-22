@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
 import { worldToScreen, depthKey } from './Camera.js';
+import { drawCity } from './CityRenderer.js';
 
 // Renderer25D: 2.5D foundation. Same sim state, different projection:
 // - shadow ellipses at (x, y), scaled by z
@@ -21,6 +22,7 @@ export function createRenderer25D(canvas) {
       ctx.fillStyle = '#0f1224';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
+    drawCity(ctx, state.arena, (x, y) => proj(cam, x, y));
     const actors = [
       ...queryByKind(state.store, 'pickup'),
       ...queryByKind(state.store, 'enemy')

@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { makeEntity, spawnEntity, queryByKind } from '../core/EntityStore.js';
+import { resolveCircleVsBuildings, pointInBuilding, hasLineOfSight } from './CityArena.js';
 
 export function getSpawnPosition(state, padding, rng) {
   const side = Math.floor(rng() * 4);
@@ -49,14 +50,44 @@ export function updateEnemies(state, dt, ctx) {
     const dx = state.player.position.x - enemy.position.x;
     const dy = state.player.position.y - enemy.position.y;
     const dist = Math.hypot(dx, dy) || 1;
-    if (enemy.typeId === 'ranged' && dist < enemy.data.preferredRange * 0.85) {
-      enemy.position.x -= (dx / dist) * enemy.data.speed * dt * 0.75;
-      enemy.position.y -= (dy / dist) * enemy.data.speed * dt * 0.75;
-    } else {
-      enemy.position.x += (dx / dist) * enemy.data.speed * dt;
-      enemy.position.y += (dy / dist) * enemy.data.speed * dt;
+    const los = hasLineOfSight(state.arena, enemy.position.x, enemy.position.y, state.player.position.x, state.player.position.y);
+    let tx = state.player.position.x;
+    let ty = state.player.position.y;
+    if (!los) {
+      // No sight line: head for the nearest corner of the blocking
+      // building instead of pinning against its wall.
+      let best = null;
+      let bestScore = Infinity;
+      for (const b of state.arena.buildings) {
+        const pad = enemy.radius + 14;
+        for (const [cx, cy] of [[b.x - pad, b.y - pad], [b.x + b.w + pad, b.y - pad], [b.x - pad, b.y + b.h + pad], [b.x + b.w + pad, b.y + b.h + pad]]) {
+          const score = Math.hypot(cx - enemy.position.x, cy - enemy.position.y) + Math.hypot(state.player.position.x - cx, state.player.position.y - cy);
+          if (score < bestScore && Math.hypot(cx - enemy.position.x, cy - enemy.position.y) > enemy.radius + 24 && hasLineOfSight(state.arena, enemy.position.x, enemy.position.y, cx, cy)) {
+            bestScore = score; best = { x: cx, y: cy };
+          }
+        }
+      }
+      if (best) { tx = best.x; ty = best.y; }
     }
-    if (enemy.typeId === 'ranged' && state.timeMs >= enemy.data.nextShotAtMs) {
+    const tdx = tx - enemy.position.x;
+    const tdy = ty - enemy.position.y;
+    const tdist = Math.hypot(tdx, tdy) || 1;
+    let vx = tdx / tdist;
+    let vy = tdy / tdist;
+    if (los && enemy.typeId === 'ranged' && dist < enemy.data.preferredRange * 0.85) { vx *= -0.75; vy *= -0.75; }
+    enemy.position.x += vx * enemy.data.speed * dt;
+    enemy.position.y += vy * enemy.data.speed * dt;
+    resolveCircleVsBuildings(state.arena, enemy.position, enemy.radius);
+    // Anti-stuck: an enemy that barely moved for 8s (wedged on a block)
+    // re-enters from the arena edge instead of softlocking the wave.
+    if (enemy.data.anchorX === undefined || Math.hypot(enemy.position.x - enemy.data.anchorX, enemy.position.y - enemy.data.anchorY) > 40) {
+      enemy.data.anchorX = enemy.position.x; enemy.data.anchorY = enemy.position.y; enemy.data.anchorMs = state.timeMs;
+    } else if (state.timeMs - enemy.data.anchorMs > 8000 && dist > 120) {
+      const spawn = getSpawnPosition(state, enemy.radius, ctx.rng);
+      enemy.position.x = spawn.x; enemy.position.y = spawn.y;
+      enemy.data.anchorX = spawn.x; enemy.data.anchorY = spawn.y; enemy.data.anchorMs = state.timeMs;
+    }
+    if (enemy.typeId === 'ranged' && los && state.timeMs >= enemy.data.nextShotAtMs) {
       spawnEntity(state.store, makeEntity('projectile', 'enemy', enemy.position.x, enemy.position.y, {
         radius: 7,
         data: { faction: 'enemy', dx: dx / dist, dy: dy / dist, speed: enemy.data.projectileSpeed, damage: enemy.data.projectileDamage, life: 2.8 }
