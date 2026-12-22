@@ -1,4 +1,5 @@
 import { queryByKind } from '../core/EntityStore.js';
+import { buildingSprite } from './SpriteFactory.js';
 
 // Renderer3D: real Three.js mode (?renderer=3d), the GTA-demo step.
 // Three.js loads from CDN only in this mode, so the default game stays
@@ -38,9 +39,12 @@ export async function createRenderer3D(canvas) {
     }
     if (!state.arena) return;
     state.arena.buildings.forEach((b, i) => {
+      const tex = new THREE.CanvasTexture(buildingSprite(b));
+      tex.colorSpace = THREE.SRGBColorSpace;
       const mat = new THREE.MeshStandardMaterial({
-        color: new THREE.Color().setHSL(b.hue / 360, 0.32, 0.2),
-        emissive: new THREE.Color().setHSL(0.11, 0.8, 0.06 * b.litRatio)
+        map: tex,
+        emissive: new THREE.Color().setHSL(0.11, 0.8, 0.05 * b.litRatio),
+        emissiveMap: tex
       });
       const mesh = new THREE.Mesh(boxGeo, mat);
       mesh.scale.set(b.w, b.height * 2.2, b.h);
@@ -109,5 +113,20 @@ export async function createRenderer3D(canvas) {
     renderer.render(scene, camera);
   }
 
-  return { render, name: '3d' };
+  // Correct mouse aim: raycast the screen point onto the ground plane.
+  function screenToWorld(sx, sy) {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+      ((sx - rect.left) / rect.width) * 2 - 1,
+      -((sy - rect.top) / rect.height) * 2 + 1
+    );
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(ndc, camera);
+    const t = -ray.ray.origin.y / ray.ray.direction.y;
+    if (!Number.isFinite(t) || t < 0) return null;
+    const hit = ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(t));
+    return { x: hit.x, y: hit.z };
+  }
+
+  return { render, name: '3d', screenToWorld };
 }

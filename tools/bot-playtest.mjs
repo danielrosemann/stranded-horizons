@@ -13,7 +13,7 @@ import { mulberry32 } from '../src/core/rng.js';
 import { createEventBus } from '../src/core/EventBus.js';
 import { createInputState } from '../src/input/InputState.js';
 import { handleMovement, tryDash, applyDerivedStats } from '../src/simulation/PlayerSystem.js';
-import { tryShoot, startReload, finishReloadIfNeeded } from '../src/simulation/WeaponSystem.js';
+import { tryShoot, startReload, finishReloadIfNeeded, switchWeapon } from '../src/simulation/WeaponSystem.js';
 import { updateWave, beginNextWave } from '../src/simulation/WaveSystem.js';
 import { updateEnemies } from '../src/simulation/EnemySystem.js';
 import { updateAmbient } from '../src/simulation/AmbientSystem.js';
@@ -151,6 +151,11 @@ export function playRun({ seed = 1, seconds = 180, city = null } = {}) {
     const { input, enemy, dist, los } = botInput(state);
     handleMovement(state, input, DT);
     if (enemy && los) {
+      // Weapon choice like a player: shotgun close, railgun far, pistol mid.
+      const want = dist < 190 && state.player.weaponIds.includes('shotgun') ? 'shotgun'
+        : dist > 430 && state.player.weaponIds.includes('railgun') ? 'railgun' : 'pistol';
+      let guard = 0;
+      while (state.player.weaponIds[state.player.weaponIndex] !== want && guard++ < 4) switchWeapon(state, ctx);
       if (state.player.ammoInMag <= 0) startReload(state, ctx);
       else tryShoot(state, { x: enemy.position.x, y: enemy.position.y }, ctx);
       if (dist < 90) tryDash(state, ctx);
