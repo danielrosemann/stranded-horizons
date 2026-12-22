@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
 import { drawCity } from './CityRenderer.js';
 import { drawNightLighting } from './NightLighting.js';
+import { carSprite, citizenSprite } from './SpriteFactory.js';
 
 // Renderer2D: faithful port of legacy render(). Draw order:
 // background -> pickups -> projectiles -> enemies -> player -> particles -> damage flash.
@@ -40,16 +41,12 @@ export function createRenderer2D(canvas) {
   function renderAmbient(state) {
     for (const car of queryByKind(state.store, 'car')) {
       const horiz = Math.abs(car.data.vx) > Math.abs(car.data.vy);
-      ctx.fillStyle = `hsl(${car.data.hue} 55% 42%)`;
-      ctx.fillRect(car.position.x - (horiz ? 34 : 17), car.position.y - (horiz ? 17 : 34), horiz ? 68 : 34, horiz ? 34 : 68);
-      ctx.fillStyle = 'rgba(180,220,255,0.8)';
-      ctx.fillRect(car.position.x - (horiz ? 14 : 12), car.position.y - (horiz ? 12 : 14), horiz ? 28 : 24, horiz ? 24 : 28);
+      const s = carSprite(car.data.hue, horiz);
+      ctx.drawImage(s, car.position.x - s.width / 2, car.position.y - s.height / 2);
     }
     for (const ped of queryByKind(state.store, 'pedestrian')) {
-      ctx.fillStyle = `hsl(${ped.data.hue} 60% 62%)`;
-      ctx.beginPath(); ctx.arc(ped.position.x, ped.position.y, ped.radius, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#f1c27d';
-      ctx.beginPath(); ctx.arc(ped.position.x, ped.position.y - 4, 6, 0, Math.PI * 2); ctx.fill();
+      const s = citizenSprite(ped.data.hue);
+      ctx.drawImage(s, ped.position.x - s.width / 2, ped.position.y - s.height / 2);
     }
   }
 
