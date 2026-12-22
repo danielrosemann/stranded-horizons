@@ -3,6 +3,7 @@ import { queryByKind } from '../core/EntityStore.js';
 import { worldToScreen, depthKey } from './Camera.js';
 import { drawCity } from './CityRenderer.js';
 import { drawNightLighting } from './NightLighting.js';
+import { carSprite, citizenSprite } from './SpriteFactory.js';
 
 // Renderer25D: 2.5D foundation. Same sim state, different projection:
 // - shadow ellipses at (x, y), scaled by z
@@ -49,15 +50,13 @@ export function createRenderer25D(canvas) {
     for (const car of queryByKind(state.store, 'car')) {
       const s = proj(cam, car.position.x, car.position.y);
       const horiz = Math.abs(car.data.vx) > Math.abs(car.data.vy);
-      ctx.fillStyle = `hsl(${car.data.hue} 55% 42%)`;
-      ctx.fillRect(s.x - (horiz ? 34 : 17), s.y - (horiz ? 24 : 40), horiz ? 68 : 34, horiz ? 34 : 68);
+      const img = carSprite(car.data.hue, horiz);
+      ctx.drawImage(img, s.x - img.width / 2, s.y - img.height / 2 - 6);
     }
     for (const ped of queryByKind(state.store, 'pedestrian')) {
       const s = proj(cam, ped.position.x, ped.position.y);
-      ctx.fillStyle = `hsl(${ped.data.hue} 60% 62%)`;
-      ctx.fillRect(s.x - 8, s.y - 26, 16, 26);
-      ctx.fillStyle = '#f1c27d';
-      ctx.beginPath(); ctx.arc(s.x, s.y - 30, 6, 0, Math.PI * 2); ctx.fill();
+      const img = citizenSprite(ped.data.hue);
+      ctx.drawImage(img, s.x - img.width / 2, s.y - img.height + 6);
     }
   }
 
