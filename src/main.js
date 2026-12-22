@@ -32,7 +32,7 @@ const nightOff = params.get('night') === 'off';
 const canvas = document.getElementById('gameCanvas');
 const dom = cacheDOM();
 const bus = createEventBus();
-createAudioAdapter(bus);
+createAudioAdapter(bus, { muted: params.get('sound') === 'off' });
 
 const meta = loadMetaProgress();
 let bestRun = loadBestRun();
