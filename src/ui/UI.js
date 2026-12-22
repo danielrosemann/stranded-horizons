@@ -34,7 +34,7 @@ export function createHUD(dom) {
     dom.stamina.textContent = `Stamina: ${Math.ceil(state.player.stamina)} / 100`;
     dom.score.textContent = `Score: ${state.run.score}`;
     dom.coins.textContent = `Coins: ${state.player.coins}`;
-    dom.wave.textContent = `Wave: ${state.run.wave}`;
+    dom.wave.textContent = `Wave: ${state.run.wave}${state.heat && state.heat.level > 0 ? ' ' + '★'.repeat(state.heat.level) : ''}`;
     dom.waveRemaining.textContent = `Remaining: ${waveRemaining}`;
     dom.weapon.textContent = `Weapon: ${weapon.name}`;
     dom.ammo.textContent = state.player.reloadUntilMs > 0 ? 'Reloading...' : `Ammo: ${state.player.ammoInMag}`;

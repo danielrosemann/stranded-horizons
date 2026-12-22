@@ -10,18 +10,19 @@ export function getSpawnPosition(state, padding, rng) {
   return { x: -padding, y: rng() * state.world.height };
 }
 
-export function pickEnemyType(waveNo, rng) {
+export function pickEnemyType(waveNo, rng, heat = 0) {
   const roll = rng();
   let typeId = 'basic';
-  if (waveNo > 1 && roll < 0.25 + waveNo * 0.01) typeId = 'fast';
+  if (waveNo > 1 && roll < 0.25 + waveNo * 0.01 + heat * 0.05) typeId = 'fast';
   if (waveNo > 2 && roll > 0.7) typeId = 'tank';
   if (waveNo > 3 && roll > 0.45 && roll < 0.64) typeId = 'ranged';
-  if (waveNo > 5 && roll > 0.87) typeId = 'exploder';
+  if (waveNo > 5 && roll > 0.87 - heat * 0.02) typeId = 'exploder';
   return typeId;
 }
 
 export function spawnEnemyForWave(state, ctx) {
-  const typeId = pickEnemyType(state.run.wave, ctx.rng);
+  const heat = state.heat ? state.heat.level : 0;
+  const typeId = pickEnemyType(state.run.wave, ctx.rng, heat);
   const type = GAME_CONFIG.enemyTypes[typeId];
   const spawn = getSpawnPosition(state, type.size, ctx.rng);
   const hpScale = 1 + state.run.wave * 0.12;
@@ -29,7 +30,7 @@ export function spawnEnemyForWave(state, ctx) {
     radius: type.size / 2,
     health: type.health * hpScale, maxHealth: type.health * hpScale,
     data: {
-      speed: type.speed * (1 + state.run.wave * 0.03),
+      speed: type.speed * (1 + state.run.wave * 0.03 + heat * 0.04),
       touchDamage: type.touchDamage,
       value: Math.floor(type.value * (1 + state.run.wave * 0.1)),
       score: Math.floor(type.score * (1 + state.run.wave * 0.08)),

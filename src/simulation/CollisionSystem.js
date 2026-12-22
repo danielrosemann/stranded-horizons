@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../data/config.js';
 import { circleHit } from '../core/GameState.js';
 import { queryByKind, removeEntity, makeEntity, spawnEntity } from '../core/EntityStore.js';
 import { spawnPickup, applyPickup } from './PickupSystem.js';
+import { addHeatKill } from './HeatSystem.js';
 import { damagePlayer } from './PlayerSystem.js';
 
 // ctx = { rng, bus, onGameOver }
@@ -56,6 +57,7 @@ export function killEnemy(state, enemy, ctx) {
   state.player.coins += enemy.data.value;
   if (enemy.typeId === 'exploder') triggerExplosion(state, enemy.position.x, enemy.position.y, enemy.data.explosionRadius, enemy.data.explosionDamage, ctx, false);
   if (ctx.rng() < GAME_CONFIG.drops.baseChance) spawnPickup(state, enemy.position.x, enemy.position.y, ctx);
+  addHeatKill(state);
   ctx.bus.emit('sfx:kill');
 }
 
