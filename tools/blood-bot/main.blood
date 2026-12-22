@@ -1,0 +1,181 @@
+namespace bot
+
+// stranded-horizons robot player, rewritten in Blood (anomalyco/blood).
+// Headless wave-survival sim: kiting bot, heat stars, invariant checks.
+// Deterministic per seed, like tools/bot-playtest.mjs.
+
+@derive(Copy)
+pub struct Enemy {
+    pub x: f64
+    pub y: f64
+    pub hp: f64
+    pub speed: f64
+    pub kind: u64
+}
+
+pub struct Rng {
+    pub state: u64
+}
+
+@overflow(wrap)
+pub fn next_rand(mut rng: Rng) -> f64 {
+    rng.state = rng.state * 6364136223846793005 + 1442695040888963407
+    let bits = (rng.state >> 11) % 1000000
+    bits.to_f64() / 1000000.0
+}
+
+pub fn dist(ax: f64, ay: f64, bx: f64, by: f64) -> f64 {
+    let dx = ax - bx
+    let dy = ay - by
+    (dx * dx + dy * dy).sqrt()
+}
+
+pub struct RunResult {
+    pub wave: u64
+    pub kills: u64
+    pub seconds: u64
+    pub softlock: bool
+    pub alive: bool
+}
+
+@overflow(wrap)
+pub fn play_run(seed: u64, max_seconds: u64) -> RunResult {
+    let rng = Rng { state: seed * 2862933555777941757 + 3037000493 }
+    let px: f64 = 640.0
+    let py: f64 = 400.0
+    let hp: f64 = 180.0
+    let wave: u64 = 1
+    let kills: u64 = 0
+    let heat: u64 = 0
+    let last_kill_s: u64 = 0
+    let last_progress_s: u64 = 0
+    let enemies: Vec<Enemy> = []
+    let spawned: u64 = 0
+    let killed_in_wave: u64 = 0
+    let shot_cooldown: f64 = 0.0
+    let second: u64 = 0
+    loop {
+        if second >= max_seconds || hp <= 0.0 {
+            break
+        }
+        let target = 4 + wave * 4
+        // Spawn with heat pressure: interval shrinks per star.
+        if spawned < target && enemies.len() < 24 {
+            let angle = next_rand(mut rng) * 6.28318
+            let kind = (next_rand(mut rng) * 5.0).to_u64()
+            let base_hp = if kind == 2 { 140.0 } else if kind == 1 { 30.0 } else { 55.0 }
+            let base_speed = if kind == 1 { 95.0 } else if kind == 2 { 42.0 } else { 62.0 }
+            enemies.push(Enemy {
+                x: px + angle.cos() * 520.0,
+                y: py + angle.sin() * 520.0,
+                hp: base_hp + wave.to_f64() * 6.0,
+                speed: base_speed * (1.0 + heat.to_f64() * 0.04),
+                kind: kind
+            })
+            spawned += 1
+        }
+        // Nearest enemy: kite away, shoot with weapon choice by range.
+        let nearest: u64 = 0
+        let nearest_d: f64 = 100000.0
+        let i: u64 = 0
+        while i < enemies.len() {
+            let d = dist(px, py, enemies[i].x, enemies[i].y)
+            if d < nearest_d {
+                nearest_d = d
+                nearest = i
+            }
+            i += 1
+        }
+        if enemies.len() > 0 {
+            let e = enemies[nearest]
+            if nearest_d < 300.0 && nearest_d > 0.0 {
+                px += (px - e.x) / nearest_d * 150.0
+                py += (py - e.y) / nearest_d * 150.0
+                if px < 40.0 { px = 40.0 }
+                if px > 1240.0 { px = 1240.0 }
+                if py < 40.0 { py = 40.0 }
+                if py > 760.0 { py = 760.0 }
+            }
+            shot_cooldown -= 1.0
+            if shot_cooldown <= 0.0 && nearest_d < 560.0 {
+                let damage = if nearest_d < 190.0 { 68.0 } else if nearest_d > 430.0 { 90.0 } else { 34.0 }
+                shot_cooldown = if nearest_d < 190.0 { 2.0 } else { 1.0 }
+                let hit = enemies[nearest]
+                hit.hp -= damage
+                enemies[nearest] = hit
+                if hit.hp <= 0.0 {
+                    enemies.remove(nearest) ?? enemies[0]
+                    kills += 1
+                    killed_in_wave += 1
+                    last_kill_s = second
+                    last_progress_s = second
+                    if kills % 6 == 0 && heat < 5 { heat += 1 }
+                }
+            }
+        }
+        // Enemies chase; touch damages player and counts toward wave
+        // target (the softlock bug the JS bot found, fixed in #16).
+        let j: u64 = 0
+        while j < enemies.len() {
+            let e = enemies[j]
+            let d = dist(px, py, e.x, e.y)
+            if d < 34.0 {
+                hp -= 12.0
+                enemies.remove(j) ?? enemies[0]
+                killed_in_wave += 1
+                last_progress_s = second
+            } else {
+                e.x += (px - e.x) / d * e.speed
+                e.y += (py - e.y) / d * e.speed
+                enemies[j] = e
+                j += 1
+            }
+        }
+        if second - last_kill_s > 5 && heat > 0 {
+            heat -= 1
+            last_kill_s = second
+        }
+        if killed_in_wave >= target {
+            wave += 1
+            spawned = 0
+            killed_in_wave = 0
+            last_progress_s = second
+        }
+        if second - last_progress_s > 45 {
+            return RunResult { wave: wave, kills: kills, seconds: second, softlock: true, alive: hp > 0.0 }
+        }
+        second += 1
+    }
+    RunResult { wave: wave, kills: kills, seconds: second, softlock: false, alive: hp > 0.0 }
+}
+
+pub fn main() needs { std.sys.Stdio, std.sys.Host } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let seeds: u64 = if args.len() > 0 { std.num.parse_u64(args[0]) ?? 10 } else { 10 }
+    let blockers: u64 = 0
+    let seed: u64 = 1
+    while seed <= seeds {
+        let r = play_run(seed, 600)
+        if r.softlock { blockers += 1 }
+        std.sys.Stdio.write_out("seed $seed: wave ${r.wave}, kills ${r.kills}, ${r.seconds}s, alive ${r.alive}, softlock ${r.softlock}\n")?
+        seed += 1
+    }
+    if blockers > 0 {
+        std.sys.Stdio.write_out("FAIL: $blockers blocker finding(s)\n")?
+    } else {
+        std.sys.Stdio.write_out("OK: no blocker findings\n")?
+    }
+}
+
+test "bot survives early waves without softlock" {
+    let r = play_run(1, 600)
+    assert !r.softlock
+    assert r.wave >= 3
+}
+
+test "deterministic per seed" {
+    let a = play_run(7, 600)
+    let b = play_run(7, 600)
+    assert a.kills == b.kills
+    assert a.wave == b.wave
+}
