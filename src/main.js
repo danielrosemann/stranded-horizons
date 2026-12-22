@@ -90,7 +90,7 @@ window.addEventListener('wheel', (e) => {
 }, { passive: true });
 
 function startRun() {
-  state.citySeed = cityParam === 'off' ? 0 : (Number(cityParam) || Math.floor(Math.random() * 0xffffffff));
+  state.citySeed = cityParam === 'off' ? 0 : cityParam === 'hanau' ? 'hanau' : (Number(cityParam) || Math.floor(Math.random() * 0xffffffff));
   resetRun(state, state.meta, state.world, state.timeMs, false);
   if (cityParam === 'off') state.arena = { seed: 0, buildings: [] };
   state.night = !nightOff;

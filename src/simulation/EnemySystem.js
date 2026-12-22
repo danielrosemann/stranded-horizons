@@ -81,9 +81,9 @@ export function updateEnemies(state, dt, ctx) {
     resolveCircleVsBuildings(state.arena, enemy.position, enemy.radius);
     // Anti-stuck: an enemy that barely moved for 8s (wedged on a block)
     // re-enters from the arena edge instead of softlocking the wave.
-    if (enemy.data.anchorX === undefined || Math.hypot(enemy.position.x - enemy.data.anchorX, enemy.position.y - enemy.data.anchorY) > 40) {
+    if (enemy.data.anchorX === undefined || Math.hypot(enemy.position.x - enemy.data.anchorX, enemy.position.y - enemy.data.anchorY) > 90) {
       enemy.data.anchorX = enemy.position.x; enemy.data.anchorY = enemy.position.y; enemy.data.anchorMs = state.timeMs;
-    } else if (state.timeMs - enemy.data.anchorMs > 8000 && dist > 120) {
+    } else if (state.timeMs - enemy.data.anchorMs > 10000 && dist > 120) {
       const spawn = getSpawnPosition(state, enemy.radius, ctx.rng);
       enemy.position.x = spawn.x; enemy.position.y = spawn.y;
       enemy.data.anchorX = spawn.x; enemy.data.anchorY = spawn.y; enemy.data.anchorMs = state.timeMs;
