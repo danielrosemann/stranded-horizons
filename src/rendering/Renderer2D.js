@@ -1,6 +1,6 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
-import { drawCity } from './CityRenderer.js';
+import { drawCity, drawBuses } from './CityRenderer.js';
 import { drawNightLighting } from './NightLighting.js';
 import { carSprite, citizenSprite } from './SpriteFactory.js';
 
@@ -25,6 +25,7 @@ export function createRenderer2D(canvas) {
     }
     drawCity(ctx, state.arena, (x, y) => ({ x, y }), state.world);
     renderAmbient(state);
+    drawBuses(ctx, state, (x, y) => ({ x, y }));
     renderPickups(state);
     renderProjectiles(state);
     renderEnemies(state, assets);

@@ -134,3 +134,49 @@ export function hanauGroundTexture(map) {
   hanauGround = c;
   return c;
 }
+
+// HSB bus sprite with line number, and a German Haltestelle sign (H).
+export function busSprite(ref) {
+  const key = `bus:${ref}`;
+  if (cache.has(key)) return cache.get(key);
+  const c = makeCanvas(96, 48);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(48, 42, 44, 8, 0, 0, Math.PI * 2); ctx.fill();
+  const grad = ctx.createLinearGradient(0, 4, 0, 42);
+  grad.addColorStop(0, '#f5f7fa');
+  grad.addColorStop(1, '#c3cad6');
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.roundRect(3, 5, 90, 34, 8); ctx.fill();
+  ctx.fillStyle = '#c0392b';
+  ctx.fillRect(3, 30, 90, 6);
+  ctx.fillStyle = 'rgba(90,140,190,0.9)';
+  for (let i = 0; i < 5; i++) ctx.fillRect(10 + i * 16, 11, 12, 12);
+  ctx.fillStyle = '#111';
+  ctx.beginPath(); ctx.roundRect(66, 9, 24, 14, 3); ctx.fill();
+  ctx.fillStyle = '#ffb020';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(ref, 78, 20);
+  cache.set(key, c);
+  return c;
+}
+
+export function stopSignSprite() {
+  if (cache.has('stop-sign')) return cache.get('stop-sign');
+  const c = makeCanvas(28, 52);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#8a8f98';
+  ctx.fillRect(12, 24, 4, 28);
+  ctx.fillStyle = '#f7c948';
+  ctx.beginPath(); ctx.roundRect(1, 1, 26, 26, 4); ctx.fill();
+  ctx.strokeStyle = '#1a7a2e';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.roundRect(2.5, 2.5, 23, 23, 4); ctx.stroke();
+  ctx.fillStyle = '#1a7a2e';
+  ctx.font = 'bold 19px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('H', 14, 21);
+  cache.set('stop-sign', c);
+  return c;
+}

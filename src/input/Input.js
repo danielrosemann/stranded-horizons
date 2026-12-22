@@ -10,6 +10,7 @@ export function createInput(canvas, opts = {}) {
     if (e.key === 'Escape') input.actions.push('pause');
     if (e.key.toLowerCase() === 'q') input.actions.push('switch');
     if (e.key.toLowerCase() === 'r') input.actions.push('reload');
+    if (e.key.toLowerCase() === 'e') input.actions.push('board');
     if (e.key === 'Shift') input.actions.push('dash');
     if (e.key === ' ') input.shootHeld = true;
     syncMoves();
