@@ -1,7 +1,7 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
 import { worldToScreen, depthKey } from './Camera.js';
-import { drawCity } from './CityRenderer.js';
+import { drawCity, drawBuses } from './CityRenderer.js';
 import { drawNightLighting } from './NightLighting.js';
 import { carSprite, citizenSprite } from './SpriteFactory.js';
 
@@ -26,6 +26,7 @@ export function createRenderer25D(canvas) {
     }
     drawCity(ctx, state.arena, (x, y) => proj(cam, x, y), state.world);
     drawAmbient(state, cam);
+    drawBuses(ctx, state, (x, y) => proj(cam, x, y));
     const actors = [
       ...queryByKind(state.store, 'pickup'),
       ...queryByKind(state.store, 'enemy')

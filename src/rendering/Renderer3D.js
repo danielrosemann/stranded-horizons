@@ -113,6 +113,11 @@ export async function createRenderer3D(canvas) {
       upsert(car.id, boxGeo, new THREE.Color().setHSL(car.data.hue / 360, 0.55, 0.45).getHex(),
         car.position.x, 14, car.position.y, horiz ? 68 : 34, 28, horiz ? 34 : 68);
     }
+    for (const bus of queryByKind(state.store, 'bus')) {
+      seen.add(bus.id);
+      const horiz = Math.abs(Math.cos(bus.data.heading || 0)) > 0.5;
+      upsert(bus.id, boxGeo, 0xe8ecf2, bus.position.x, 22, bus.position.y, horiz ? 92 : 40, 44, horiz ? 40 : 92);
+    }
     for (const pr of queryByKind(state.store, 'projectile')) {
       seen.add(pr.id);
       upsert(pr.id, sphereGeo, pr.data.faction === 'enemy' ? 0xff6b6b : 0xffe066,

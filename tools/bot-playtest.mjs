@@ -17,6 +17,7 @@ import { tryShoot, startReload, finishReloadIfNeeded, switchWeapon } from '../sr
 import { updateWave, beginNextWave } from '../src/simulation/WaveSystem.js';
 import { updateEnemies } from '../src/simulation/EnemySystem.js';
 import { updateAmbient } from '../src/simulation/AmbientSystem.js';
+import { updateBuses } from '../src/simulation/BusSystem.js';
 import { updateProjectiles } from '../src/simulation/ProjectileSystem.js';
 import { updatePickups, updateBuffs } from '../src/simulation/PickupSystem.js';
 import { handleCollisions, updateParticles } from '../src/simulation/CollisionSystem.js';
@@ -163,6 +164,7 @@ export function playRun({ seed = 1, seconds = 180, city = null } = {}) {
     updateWave(state, ctx);
     updateEnemies(state, DT, ctx);
     updateAmbient(state, DT, ctx);
+    updateBuses(state, DT, ctx);
     updateProjectiles(state, DT);
     updatePickups(state, DT);
     updateBuffs(state);

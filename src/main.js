@@ -7,6 +7,7 @@ import { handleMovement, tryDash, applyDerivedStats } from './simulation/PlayerS
 import { tryShoot, switchWeapon, startReload, finishReloadIfNeeded } from './simulation/WeaponSystem.js';
 import { updateEnemies } from './simulation/EnemySystem.js';
 import { updateAmbient } from './simulation/AmbientSystem.js';
+import { updateBuses, tryBoardOrAlight } from './simulation/BusSystem.js';
 import { updateProjectiles } from './simulation/ProjectileSystem.js';
 import { updatePickups, updateBuffs } from './simulation/PickupSystem.js';
 import { updateWave, beginNextWave } from './simulation/WaveSystem.js';
@@ -174,10 +175,12 @@ function update(dt) {
       if (action === 'reload') startReload(state, ctx);
       if (action === 'switch') switchWeapon(state, ctx);
       if (action === 'pause') togglePause();
+      if (action === 'board') tryBoardOrAlight(state, ctx);
     }
     updateWave(state, ctx);
     updateEnemies(state, dt, ctx);
     updateAmbient(state, dt, ctx);
+    updateBuses(state, dt, ctx);
     updateProjectiles(state, dt);
     updatePickups(state, dt);
     updateBuffs(state);
