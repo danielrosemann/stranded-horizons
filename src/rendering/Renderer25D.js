@@ -24,7 +24,7 @@ export function createRenderer25D(canvas) {
       ctx.fillStyle = '#0f1224';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    drawCity(ctx, state.arena, (x, y) => proj(cam, x, y));
+    drawCity(ctx, state.arena, (x, y) => proj(cam, x, y), state.world);
     drawAmbient(state, cam);
     const actors = [
       ...queryByKind(state.store, 'pickup'),

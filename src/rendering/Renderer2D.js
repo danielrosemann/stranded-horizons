@@ -23,7 +23,7 @@ export function createRenderer2D(canvas) {
       ctx.fillStyle = '#0f1224';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
-    drawCity(ctx, state.arena, (x, y) => ({ x, y }));
+    drawCity(ctx, state.arena, (x, y) => ({ x, y }), state.world);
     renderAmbient(state);
     renderPickups(state);
     renderProjectiles(state);

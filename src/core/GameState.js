@@ -2,7 +2,7 @@ import { GAME_CONFIG } from '../data/config.js';
 import { createEntityStore } from './EntityStore.js';
 import { generateCityArena } from '../simulation/CityArena.js';
 import { createHeat } from '../simulation/HeatSystem.js';
-import { HANAU_ARENA } from '../data/hanau-arena.js';
+import { HANAU_MAP } from '../data/hanau-map.js';
 
 export function createInitialState(world, meta) {
   return {
@@ -37,7 +37,7 @@ export function resetRun(state, meta, world, nowMs, fullPrep) {
   state.wave = { status: 'prep', prepEndAtMs: nowMs + prep, targetKills: getWaveKillTarget(1), spawned: 0, killed: 0, nextSpawnAtMs: 0, spawnInterval: GAME_CONFIG.wave.baseSpawnInterval };
   state.activeBuffs = [];
   state.arena = state.citySeed === 'hanau'
-    ? { seed: 'hanau', buildings: HANAU_ARENA.buildings.map((b) => ({ ...b, x: b.x * world.width / 1280, y: b.y * world.height / 800, w: b.w * world.width / 1280, h: b.h * world.height / 800 })) }
+    ? { seed: 'hanau', map: HANAU_MAP, buildings: HANAU_MAP.buildings.map((b) => ({ ...b, x: b.x * world.width / HANAU_MAP.width, y: b.y * world.height / HANAU_MAP.height, w: b.w * world.width / HANAU_MAP.width, h: b.h * world.height / HANAU_MAP.height })) }
     : generateCityArena(world, state.citySeed);
   state.heat = createHeat();
   state.store.entities.length = 0;
