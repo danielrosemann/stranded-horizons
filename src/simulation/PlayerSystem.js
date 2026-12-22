@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { clamp, recalculatePlayerDerivedStats } from '../core/GameState.js';
+import { resolveCircleVsBuildings } from './CityArena.js';
 
 // ctx = { bus }
 export function handleMovement(state, input, dt) {
@@ -16,6 +17,7 @@ export function handleMovement(state, input, dt) {
   p.position.y += (my / len) * p.speed * dash * dt;
   p.position.x = clamp(p.position.x, p.width / 2, state.world.width - p.width / 2);
   p.position.y = clamp(p.position.y, p.height / 2, state.world.height - p.height / 2);
+  resolveCircleVsBuildings(state.arena, p.position, p.width / 2);
   p.stamina = Math.min(GAME_CONFIG.player.maxStamina, p.stamina + GAME_CONFIG.player.staminaRegen * dt);
 }
 

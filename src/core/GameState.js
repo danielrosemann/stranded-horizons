@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { createEntityStore } from './EntityStore.js';
+import { generateCityArena } from '../simulation/CityArena.js';
 
 export function createInitialState(world, meta) {
   return {
@@ -7,7 +8,7 @@ export function createInitialState(world, meta) {
     timeMs: 0,
     world: { width: world.width, height: world.height },
     player: null, run: null, runUpgrades: null, wave: null,
-    activeBuffs: [], meta,
+    activeBuffs: [], meta, arena: null, citySeed: 1,
     store: createEntityStore()
   };
 }
@@ -33,6 +34,7 @@ export function resetRun(state, meta, world, nowMs, fullPrep) {
   };
   state.wave = { status: 'prep', prepEndAtMs: nowMs + prep, targetKills: getWaveKillTarget(1), spawned: 0, killed: 0, nextSpawnAtMs: 0, spawnInterval: GAME_CONFIG.wave.baseSpawnInterval };
   state.activeBuffs = [];
+  state.arena = generateCityArena(world, state.citySeed);
   state.store.entities.length = 0;
   syncWeaponState(state, true);
 }

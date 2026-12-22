@@ -20,6 +20,7 @@ import { updateProjectiles } from '../src/simulation/ProjectileSystem.js';
 import { updatePickups, updateBuffs } from '../src/simulation/PickupSystem.js';
 import { handleCollisions, updateParticles } from '../src/simulation/CollisionSystem.js';
 import { buyShopUpgrade } from '../src/simulation/ProgressionSystem.js';
+import { pointInBuilding, hasLineOfSight } from '../src/simulation/CityArena.js';
 
 const DT = 1 / 60;
 const WORLD = { width: 1280, height: 800 };
@@ -44,9 +45,31 @@ function botInput(state) {
   const { enemy, dist } = nearestEnemy(state);
   let mx = 0;
   let my = 0;
-  if (enemy && dist < 320) {
+  const los = enemy ? hasLineOfSight(state.arena, p.x, p.y, enemy.position.x, enemy.position.y) : true;
+  if (enemy && !los) {
+    // Hunt via the nearest visible building corner, like a player would.
+    let tx = enemy.position.x; let ty = enemy.position.y; let best = Infinity;
+    for (const b of state.arena.buildings) {
+      const pad = 40;
+      for (const [cx, cy] of [[b.x-pad,b.y-pad],[b.x+b.w+pad,b.y-pad],[b.x-pad,b.y+b.h+pad],[b.x+b.w+pad,b.y+b.h+pad]]) {
+        const score = Math.hypot(cx-p.x,cy-p.y)+Math.hypot(enemy.position.x-cx,enemy.position.y-cy);
+        if (score<best && Math.hypot(cx-p.x,cy-p.y)>50 && hasLineOfSight(state.arena,p.x,p.y,cx,cy)) { best=score; tx=cx; ty=cy; }
+      }
+    }
+    const td = Math.hypot(tx-p.x,ty-p.y)||1;
+    mx += ((tx-p.x)/td)*1.6; my += ((ty-p.y)/td)*1.6;
+  } else if (enemy && dist < 320) {
     mx += (p.x - enemy.position.x) / (dist || 1);
     my += (p.y - enemy.position.y) / (dist || 1);
+  }
+  // Building avoidance: steer away from nearby blocks like a player would.
+  if (state.arena) {
+    for (const b of state.arena.buildings) {
+      const nx = Math.max(b.x, Math.min(p.x, b.x + b.w));
+      const ny = Math.max(b.y, Math.min(p.y, b.y + b.h));
+      const d = Math.hypot(p.x - nx, p.y - ny);
+      if (d > 0 && d < 90) { mx += ((p.x - nx) / d) * (90 - d) / 45; my += ((p.y - ny) / d) * (90 - d) / 45; }
+    }
   }
   // Wall avoidance so the bot does not pin itself into a corner forever.
   const margin = 140;
@@ -54,11 +77,11 @@ function botInput(state) {
   if (p.x > WORLD.width - margin) mx -= (p.x - (WORLD.width - margin)) / margin;
   if (p.y < margin) my += (margin - p.y) / margin;
   if (p.y > WORLD.height - margin) my -= (p.y - (WORLD.height - margin)) / margin;
-  input.moveLeft = mx < -0.25;
-  input.moveRight = mx > 0.25;
-  input.moveUp = my < -0.25;
-  input.moveDown = my > 0.25;
-  return { input, enemy, dist };
+  input.moveLeft = mx < -0.12;
+  input.moveRight = mx > 0.12;
+  input.moveUp = my < -0.12;
+  input.moveDown = my > 0.12;
+  return { input, enemy, dist, los };
 }
 
 function checkInvariants(state, findings, seen) {
@@ -75,6 +98,7 @@ function checkInvariants(state, findings, seen) {
   }
   if (p.health > p.maxHealth) add('should', 'health-above-max', `${p.health} > ${p.maxHealth}`);
   if (p.coins < 0) add('blocker', 'negative-coins', `coins=${p.coins}`);
+  if (pointInBuilding(state.arena, p.position.x, p.position.y, -2)) add('blocker', 'player-inside-building', `player at ${p.position.x.toFixed(0)},${p.position.y.toFixed(0)}`);
   if (state.store.entities.length > 2000) {
     add('should', 'entity-explosion', `${state.store.entities.length} entities alive`);
   }
@@ -93,6 +117,7 @@ function checkInvariants(state, findings, seen) {
 
 export function playRun({ seed = 1, seconds = 180 } = {}) {
   const state = createInitialState(WORLD, { ...META });
+  state.citySeed = seed;
   resetRun(state, state.meta, state.world, 0, false);
   state.phase = 'playing';
   const ctx = {
@@ -122,9 +147,9 @@ export function playRun({ seed = 1, seconds = 180 } = {}) {
     if (state.phase !== 'playing') break;
 
     finishReloadIfNeeded(state, ctx);
-    const { input, enemy, dist } = botInput(state);
+    const { input, enemy, dist, los } = botInput(state);
     handleMovement(state, input, DT);
-    if (enemy) {
+    if (enemy && los) {
       if (state.player.ammoInMag <= 0) startReload(state, ctx);
       else tryShoot(state, { x: enemy.position.x, y: enemy.position.y }, ctx);
       if (dist < 90) tryDash(state, ctx);
