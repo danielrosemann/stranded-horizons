@@ -19,6 +19,7 @@ import { createInput } from './input/Input.js';
 import { consumeActions } from './input/InputState.js';
 import { cacheDOM, createShopUI, createHUD, createMenus } from './ui/UI.js';
 import { createAudioAdapter } from './audio/AudioAdapter.js';
+import { sessionEnded } from '../telemetry-producer.js';
 
 // Renderer switch: ?renderer=25d selects the 2.5D foundation renderer. Default stays 2D.
 const params = new URLSearchParams(location.search);
@@ -101,6 +102,7 @@ function gameOver() {
     bestRun = saveBestRun({ score: state.run.score, wave: state.run.wave, kills: state.run.kills, runPower, date: new Date().toISOString() });
   }
   hud.showBestRun(bestRun);
+  sessionEnded(state.run.wave);
   menus.showDeath(state.run, metaGain);
 }
 
