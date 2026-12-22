@@ -33,7 +33,11 @@ export function updateBuses(state, dt, ctx) {
   for (const bus of [...queryByKind(state.store, 'bus')]) {
     if (bus.data.dwellUntilMs > state.timeMs) continue;
     const target = bus.data.path[bus.data.seg + 1];
-    if (!target) { removeEntity(state.store, bus); continue; }
+    if (!target) {
+      if (state.ridingBusId === bus.id) state.ridingBusId = null;
+      removeEntity(state.store, bus);
+      continue;
+    }
     const dx = target.x - bus.position.x;
     const dy = target.y - bus.position.y;
     const dist = Math.hypot(dx, dy);
