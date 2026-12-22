@@ -74,11 +74,20 @@ createShopUI(dom, state, {
   buyMeta: (id) => { if (buyMetaUpgrade(state, id, ctx)) { hud.sync(state); } }
 });
 
+// Aim: 3D renderer raycasts to the ground plane, others use camera math.
+function aimWorld() {
+  if (renderer.screenToWorld) {
+    const w = renderer.screenToWorld(input.aimX, input.aimY);
+    if (w) return w;
+  }
+  return screenToWorld(camera, input.aimX, input.aimY);
+}
+
 // Input: shoot intent converts screen aim to world aim via camera, then fires.
 const { input } = createInput(canvas, {
   onShootIntent: () => {
     if (state.phase !== 'playing') return;
-    const w = screenToWorld(camera, input.aimX, input.aimY);
+    const w = aimWorld();
     tryShoot(state, w, ctx);
   }
 });
@@ -156,11 +165,11 @@ function update(dt) {
     finishReloadIfNeeded(state, ctx);
     handleMovement(state, input, dt);
     if (input.shootHeld) {
-      const w = screenToWorld(camera, input.aimX, input.aimY);
+      const w = aimWorld();
       tryShoot(state, w, ctx);
     }
     for (const action of consumeActions(input)) {
-      if (action === 'shoot') { const w = screenToWorld(camera, input.aimX, input.aimY); tryShoot(state, w, ctx); }
+      if (action === 'shoot') { const w = aimWorld(); tryShoot(state, w, ctx); }
       if (action === 'dash') tryDash(state, ctx);
       if (action === 'reload') startReload(state, ctx);
       if (action === 'switch') switchWeapon(state, ctx);
