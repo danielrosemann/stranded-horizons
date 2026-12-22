@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
 import { drawCity } from './CityRenderer.js';
+import { drawNightLighting } from './NightLighting.js';
 
 // Renderer2D: faithful port of legacy render(). Draw order:
 // background -> pickups -> projectiles -> enemies -> player -> particles -> damage flash.
@@ -27,6 +28,7 @@ export function createRenderer2D(canvas) {
     renderEnemies(state, assets);
     renderPlayer(state, assets);
     renderParticles(state);
+    drawNightLighting(ctx, state, (x, y) => ({ x, y }), canvas.width, canvas.height);
     ctx.restore();
     if (state.timeMs < state.run.damageFlashUntilMs) {
       ctx.fillStyle = 'rgba(255, 71, 87, 0.18)';

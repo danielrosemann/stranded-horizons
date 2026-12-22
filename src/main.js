@@ -26,6 +26,8 @@ const params = new URLSearchParams(location.search);
 const rendererName = params.get('renderer') === '25d' ? '25d' : '2d';
 // City arena seed: ?city=<seed> pins a layout, ?city=off disables buildings.
 const cityParam = params.get('city');
+// Night lighting on by default, ?night=off disables.
+const nightOff = params.get('night') === 'off';
 
 const canvas = document.getElementById('gameCanvas');
 const dom = cacheDOM();
@@ -91,6 +93,7 @@ function startRun() {
   state.citySeed = cityParam === 'off' ? 0 : (Number(cityParam) || Math.floor(Math.random() * 0xffffffff));
   resetRun(state, state.meta, state.world, state.timeMs, false);
   if (cityParam === 'off') state.arena = { seed: 0, buildings: [] };
+  state.night = !nightOff;
   state.phase = 'playing';
   menus.showPlaying();
   bus.emit('ui:waveStatus', 'Prepare... Shop and breathe.');

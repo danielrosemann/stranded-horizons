@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../data/config.js';
 import { queryByKind } from '../core/EntityStore.js';
 import { worldToScreen, depthKey } from './Camera.js';
 import { drawCity } from './CityRenderer.js';
+import { drawNightLighting } from './NightLighting.js';
 
 // Renderer25D: 2.5D foundation. Same sim state, different projection:
 // - shadow ellipses at (x, y), scaled by z
@@ -35,6 +36,7 @@ export function createRenderer25D(canvas) {
     drawPlayer(state, assets, cam);
     drawProjectiles(state, cam);
     drawParticles(state, cam);
+    drawNightLighting(ctx, state, (x, y) => proj(cam, x, y), canvas.width, canvas.height);
     ctx.restore();
     if (state.timeMs < state.run.damageFlashUntilMs) {
       ctx.fillStyle = 'rgba(255, 71, 87, 0.18)';
