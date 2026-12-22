@@ -24,7 +24,7 @@ import { sessionEnded } from '../telemetry-producer.js';
 
 // Renderer switch: ?renderer=25d selects the 2.5D foundation renderer. Default stays 2D.
 const params = new URLSearchParams(location.search);
-const rendererName = params.get('renderer') === '25d' ? '25d' : '2d';
+const rendererName = ['25d', '3d'].includes(params.get('renderer')) ? params.get('renderer') : '2d';
 // City arena seed: ?city=<seed> pins a layout, ?city=off disables buildings.
 const cityParam = params.get('city');
 // Night lighting on by default, ?night=off disables.
@@ -42,7 +42,14 @@ const camera = createCamera();
 const assets = createAssetStore();
 const hud = createHUD(dom);
 const menus = createMenus(dom, bus);
-const renderer = rendererName === '25d' ? createRenderer25D(canvas) : createRenderer2D(canvas);
+let renderer = rendererName === '25d' ? createRenderer25D(canvas) : createRenderer2D(canvas);
+if (rendererName === '3d') {
+  // Three.js from CDN only in 3D mode; fall back to 2.5D if it fails.
+  import('./rendering/Renderer3D.js')
+    .then((m) => m.createRenderer3D(canvas))
+    .then((r) => { renderer = r; })
+    .catch(() => { renderer = createRenderer25D(canvas); });
+}
 
 const rng = mulberry32((Math.random() * 0xffffffff) >>> 0);
 const ctx = {
