@@ -32,6 +32,9 @@ export function handleCollisions(state, ctx) {
   for (const enemy of [...queryByKind(state.store, 'enemy')]) {
     if (circleHit(enemy.position.x, enemy.position.y, enemy.radius, state.player.position.x, state.player.position.y, state.player.width * 0.45)) {
       removeEntity(state.store, enemy);
+      // Count towards the wave target (no score/coins): spawning is capped at
+      // targetKills, so an uncounted touch removal softlocks the wave.
+      state.wave.killed += 1;
       damagePlayer(state, enemy.data.touchDamage, ctx);
       if (enemy.typeId === 'exploder') triggerExplosion(state, enemy.position.x, enemy.position.y, enemy.data.explosionRadius, enemy.data.explosionDamage, ctx);
     }
@@ -64,8 +67,12 @@ export function triggerExplosion(state, x, y, radius, damage, ctx, hurtsEnemies 
     damagePlayer(state, damage, ctx);
   }
   if (hurtsEnemies) {
-    for (const enemy of queryByKind(state.store, 'enemy')) {
-      if (circleHit(x, y, radius, enemy.position.x, enemy.position.y, enemy.radius)) enemy.health -= damage * 0.7;
+    for (const enemy of [...queryByKind(state.store, 'enemy')]) {
+      if (!state.store.entities.includes(enemy)) continue;
+      if (circleHit(x, y, radius, enemy.position.x, enemy.position.y, enemy.radius)) {
+        enemy.health -= damage * 0.7;
+        if (enemy.health <= 0) killEnemy(state, enemy, ctx);
+      }
     }
   }
 }
