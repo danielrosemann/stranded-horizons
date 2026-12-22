@@ -1,16 +1,18 @@
 import { GAME_CONFIG } from '../data/config.js';
 import { getWaveKillTarget } from '../core/GameState.js';
 import { spawnEnemyForWave } from './EnemySystem.js';
+import { updateHeat, heatLevel } from './HeatSystem.js';
 
 // ctx = { bus }
 export function updateWave(state, ctx) {
+  updateHeat(state, 1 / 60);
   if (state.wave.status === 'prep' && state.timeMs >= state.wave.prepEndAtMs) {
     beginWave(state, state.run.wave, ctx);
   }
   const waveActive = state.wave.status === 'active';
   if (waveActive && state.timeMs >= state.wave.nextSpawnAtMs && state.wave.spawned < state.wave.targetKills) {
     spawnEnemyForWave(state, ctx);
-    state.wave.spawnInterval = Math.max(GAME_CONFIG.wave.minSpawnInterval, GAME_CONFIG.wave.baseSpawnInterval - state.run.wave * 65);
+    state.wave.spawnInterval = Math.max(GAME_CONFIG.wave.minSpawnInterval, (GAME_CONFIG.wave.baseSpawnInterval - state.run.wave * 65) / (1 + heatLevel(state) * 0.18));
     state.wave.nextSpawnAtMs = state.timeMs + state.wave.spawnInterval;
   }
   const remaining = state.store.entities.filter((e) => e.kind === 'enemy').length;
