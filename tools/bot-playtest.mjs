@@ -115,9 +115,9 @@ function checkInvariants(state, findings, seen) {
   }
 }
 
-export function playRun({ seed = 1, seconds = 180 } = {}) {
+export function playRun({ seed = 1, seconds = 180, city = null } = {}) {
   const state = createInitialState(WORLD, { ...META });
-  state.citySeed = seed;
+  state.citySeed = city || seed;
   resetRun(state, state.meta, state.world, 0, false);
   state.phase = 'playing';
   const ctx = {
@@ -200,6 +200,7 @@ function parseArgs(argv) {
     else if (argv[i] === '--seeds') args.seeds = Number(argv[++i]);
     else if (argv[i] === '--seconds') args.seconds = Number(argv[++i]);
     else if (argv[i] === '--json') args.json = true;
+    else if (argv[i] === '--city') args.city = argv[++i];
   }
   return args;
 }
@@ -209,7 +210,7 @@ if (isMain) {
   const args = parseArgs(process.argv.slice(2));
   const results = [];
   for (let i = 0; i < args.seeds; i++) {
-    results.push(playRun({ seed: args.seed + i, seconds: args.seconds }));
+    results.push(playRun({ seed: args.seed + i, seconds: args.seconds, city: args.city }));
   }
   const blockers = results.flatMap((r) => r.findings.filter((f) => f.severity === 'blocker'));
   if (args.json) {
