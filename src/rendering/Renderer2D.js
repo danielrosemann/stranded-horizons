@@ -23,6 +23,7 @@ export function createRenderer2D(canvas) {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     drawCity(ctx, state.arena, (x, y) => ({ x, y }));
+    renderAmbient(state);
     renderPickups(state);
     renderProjectiles(state);
     renderEnemies(state, assets);
@@ -33,6 +34,22 @@ export function createRenderer2D(canvas) {
     if (state.timeMs < state.run.damageFlashUntilMs) {
       ctx.fillStyle = 'rgba(255, 71, 87, 0.18)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function renderAmbient(state) {
+    for (const car of queryByKind(state.store, 'car')) {
+      const horiz = Math.abs(car.data.vx) > Math.abs(car.data.vy);
+      ctx.fillStyle = `hsl(${car.data.hue} 55% 42%)`;
+      ctx.fillRect(car.position.x - (horiz ? 34 : 17), car.position.y - (horiz ? 17 : 34), horiz ? 68 : 34, horiz ? 34 : 68);
+      ctx.fillStyle = 'rgba(180,220,255,0.8)';
+      ctx.fillRect(car.position.x - (horiz ? 14 : 12), car.position.y - (horiz ? 12 : 14), horiz ? 28 : 24, horiz ? 24 : 28);
+    }
+    for (const ped of queryByKind(state.store, 'pedestrian')) {
+      ctx.fillStyle = `hsl(${ped.data.hue} 60% 62%)`;
+      ctx.beginPath(); ctx.arc(ped.position.x, ped.position.y, ped.radius, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f1c27d';
+      ctx.beginPath(); ctx.arc(ped.position.x, ped.position.y - 4, 6, 0, Math.PI * 2); ctx.fill();
     }
   }
 

@@ -6,6 +6,7 @@ import { loadMetaProgress, loadBestRun, saveMeta, saveBestRun } from './persiste
 import { handleMovement, tryDash, applyDerivedStats } from './simulation/PlayerSystem.js';
 import { tryShoot, switchWeapon, startReload, finishReloadIfNeeded } from './simulation/WeaponSystem.js';
 import { updateEnemies } from './simulation/EnemySystem.js';
+import { updateAmbient } from './simulation/AmbientSystem.js';
 import { updateProjectiles } from './simulation/ProjectileSystem.js';
 import { updatePickups, updateBuffs } from './simulation/PickupSystem.js';
 import { updateWave, beginNextWave } from './simulation/WaveSystem.js';
@@ -160,6 +161,7 @@ function update(dt) {
     }
     updateWave(state, ctx);
     updateEnemies(state, dt, ctx);
+    updateAmbient(state, dt, ctx);
     updateProjectiles(state, dt);
     updatePickups(state, dt);
     updateBuffs(state);

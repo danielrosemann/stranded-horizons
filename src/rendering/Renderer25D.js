@@ -24,6 +24,7 @@ export function createRenderer25D(canvas) {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
     }
     drawCity(ctx, state.arena, (x, y) => proj(cam, x, y));
+    drawAmbient(state, cam);
     const actors = [
       ...queryByKind(state.store, 'pickup'),
       ...queryByKind(state.store, 'enemy')
@@ -41,6 +42,22 @@ export function createRenderer25D(canvas) {
     if (state.timeMs < state.run.damageFlashUntilMs) {
       ctx.fillStyle = 'rgba(255, 71, 87, 0.18)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+  }
+
+  function drawAmbient(state, cam) {
+    for (const car of queryByKind(state.store, 'car')) {
+      const s = proj(cam, car.position.x, car.position.y);
+      const horiz = Math.abs(car.data.vx) > Math.abs(car.data.vy);
+      ctx.fillStyle = `hsl(${car.data.hue} 55% 42%)`;
+      ctx.fillRect(s.x - (horiz ? 34 : 17), s.y - (horiz ? 24 : 40), horiz ? 68 : 34, horiz ? 34 : 68);
+    }
+    for (const ped of queryByKind(state.store, 'pedestrian')) {
+      const s = proj(cam, ped.position.x, ped.position.y);
+      ctx.fillStyle = `hsl(${ped.data.hue} 60% 62%)`;
+      ctx.fillRect(s.x - 8, s.y - 26, 16, 26);
+      ctx.fillStyle = '#f1c27d';
+      ctx.beginPath(); ctx.arc(s.x, s.y - 30, 6, 0, Math.PI * 2); ctx.fill();
     }
   }
 
