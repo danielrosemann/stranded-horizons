@@ -87,3 +87,50 @@ export function citizenSprite(hue) {
   cache.set(key, c);
   return c;
 }
+
+// Hanau ground texture: terrain, Main river, parks and the real street
+// network painted once onto a canvas, scaled to the arena.
+let hanauGround = null;
+export function hanauGroundTexture(map) {
+  if (hanauGround) return hanauGround;
+  const c = makeCanvas(map.width, map.height);
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#171b33';
+  ctx.fillRect(0, 0, map.width, map.height);
+  const poly = (pts, fill) => {
+    if (pts.length < 3) return;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for (const [x, y] of pts.slice(1)) ctx.lineTo(x, y);
+    ctx.closePath(); ctx.fill();
+  };
+  for (const g of map.green) poly(g, '#17351f');
+  for (const w of map.water) poly(w, '#123a5e');
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const road of map.roads) {
+    ctx.strokeStyle = '#2c3152';
+    ctx.lineWidth = road.w + 3;
+    ctx.beginPath();
+    ctx.moveTo(road.pts[0][0], road.pts[0][1]);
+    for (const [x, y] of road.pts.slice(1)) ctx.lineTo(x, y);
+    ctx.stroke();
+  }
+  for (const road of map.roads) {
+    ctx.strokeStyle = '#454b73';
+    ctx.lineWidth = road.w;
+    ctx.beginPath();
+    ctx.moveTo(road.pts[0][0], road.pts[0][1]);
+    for (const [x, y] of road.pts.slice(1)) ctx.lineTo(x, y);
+    ctx.stroke();
+    if (road.w >= 10) {
+      ctx.strokeStyle = 'rgba(255,220,130,0.5)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([10, 12]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  hanauGround = c;
+  return c;
+}

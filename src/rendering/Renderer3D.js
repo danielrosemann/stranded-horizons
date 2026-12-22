@@ -1,5 +1,5 @@
 import { queryByKind } from '../core/EntityStore.js';
-import { buildingSprite } from './SpriteFactory.js';
+import { buildingSprite, hanauGroundTexture } from './SpriteFactory.js';
 
 // Renderer3D: real Three.js mode (?renderer=3d), the GTA-demo step.
 // Three.js loads from CDN only in this mode, so the default game stays
@@ -24,6 +24,23 @@ export async function createRenderer3D(canvas) {
   );
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
+  let groundKey = null;
+  function syncGround(state) {
+    const key = state.arena && state.arena.map ? `hanau:${state.world.width}x${state.world.height}` : 'plain';
+    if (key === groundKey) return;
+    groundKey = key;
+    if (state.arena && state.arena.map) {
+      const tex = new THREE.CanvasTexture(hanauGroundTexture(state.arena.map));
+      tex.colorSpace = THREE.SRGBColorSpace;
+      ground.material = new THREE.MeshStandardMaterial({ map: tex });
+      ground.scale.set(state.world.width / 4000, state.world.height / 4000, 1);
+      ground.position.set(state.world.width / 2, 0, state.world.height / 2);
+    } else {
+      ground.material = new THREE.MeshStandardMaterial({ color: 0x141830 });
+      ground.scale.set(1, 1, 1);
+      ground.position.set(0, 0, 0);
+    }
+  }
 
   const meshes = new Map();
   let arenaKey = null;
@@ -73,6 +90,7 @@ export async function createRenderer3D(canvas) {
     renderer.setSize(canvas.clientWidth || window.innerWidth, canvas.clientHeight || window.innerHeight, false);
     camera.aspect = renderer.domElement.width / renderer.domElement.height;
     camera.updateProjectionMatrix();
+    syncGround(state);
     syncBuildings(state);
     const seen = new Set();
     const p = state.player;

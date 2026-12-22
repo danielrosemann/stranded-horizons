@@ -83,7 +83,7 @@ export function updateEnemies(state, dt, ctx) {
     // re-enters from the arena edge instead of softlocking the wave.
     if (enemy.data.anchorX === undefined || Math.hypot(enemy.position.x - enemy.data.anchorX, enemy.position.y - enemy.data.anchorY) > 90) {
       enemy.data.anchorX = enemy.position.x; enemy.data.anchorY = enemy.position.y; enemy.data.anchorMs = state.timeMs;
-    } else if (state.timeMs - enemy.data.anchorMs > 10000 && dist > 120) {
+    } else if (state.timeMs - enemy.data.anchorMs > 6000 && dist > 80) {
       const spawn = getSpawnPosition(state, enemy.radius, ctx.rng);
       enemy.position.x = spawn.x; enemy.position.y = spawn.y;
       enemy.data.anchorX = spawn.x; enemy.data.anchorY = spawn.y; enemy.data.anchorMs = state.timeMs;
