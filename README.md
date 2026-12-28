@@ -1,5 +1,26 @@
 # Stranded Horizons
 
+A browser survival game you can play in one minute: defend waves, collect coins, buy upgrades. No install, no account, no build step.
+
+**What you need:** a modern browser. That is all.
+
+**Play it (one command):**
+
+```bash
+git clone https://github.com/danielrosemann/stranded-horizons.git && cd stranded-horizons && python3 -m http.server 8000
+# open http://localhost:8000 and click Play Now
+```
+
+**Controls:** WASD or arrow keys to move, mouse to aim and shoot. Click the canvas first if keys do nothing.
+
+**What actually runs today:** single-player wave survival in vanilla HTML/CSS/JavaScript with Canvas, shop upgrades and a localStorage highscore, plus a Three.js 3D mode, a procedural city and a Hanau map with HSB bus routes. Multiplayer and the persistent one-world plan below are plans, not live. Nothing is hosted for you in this repo; you run the static files yourself.
+
+**New here?** Start with `index.html` (landing), then `game.html` and `game.js` (the whole game loop). Balancing values such as health, speed and damage live at the top of `game.js`; change one, reload, see the effect. That is the interactive part: every value is one edit away.
+
+---
+
+# Stranded Horizons
+
 > Leichtgewichtiges Browser Survival Game – Vanilla HTML, CSS, JavaScript. Ohne Backend, ohne Build-Step.
 
 Entstanden am 08.04.2025 – first commit `3a668c7` mit 18 Dateien. Im ersten Draft hieß die Idee noch viel größer – `PROJECT-IDEA` mit Character Creation, Builder/Scout/Medic/Engineer, Stamina & Co. Am Ende wurde es ein fokussiertes Wave-Survival.
