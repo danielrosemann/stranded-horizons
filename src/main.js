@@ -180,7 +180,7 @@ function update(dt) {
       if (action === 'pause') togglePause();
       if (action === 'board') tryBoardOrAlight(state, ctx);
     }
-    updateWave(state, ctx);
+    if (state.mode === 'sandbox') { sandboxTick(state); tickProps(state.props ?? [], dt); } else updateWave(state, ctx);
     updateEnemies(state, dt, ctx);
     updateAmbient(state, dt, ctx);
     updateBuses(state, dt, ctx);
