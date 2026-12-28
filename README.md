@@ -2,6 +2,11 @@
 
 A browser survival game you can play in one minute: defend waves, collect coins, buy upgrades. No install, no account, no build step.
 
+![Stranded Horizons landing page](docs/screenshots/landing.png)
+
+*The landing page, local run.*
+
+
 **What you need:** a modern browser. That is all.
 
 **Play it (one command):**
