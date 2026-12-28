@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Replays Admin</title></head>
+<body style="font-family:system-ui;background:#0b1020;color:#e8ecf8;padding:16px">
+<h1>Replays Admin</h1>
+<div id="login"><p>Login required. Set admin password hash in localStorage key stranded-admin-hash (SHA-256 hex).</p>
+<input id="pw" type="password" placeholder="Password"><button id="go">Login</button></div>
+<div id="app" hidden><p>Stored replays (localStorage stranded-replays):</p><ul id="list"></ul><pre id="out"></pre></div>
+<script>
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+document.getElementById('go').onclick=async()=>{
+ const expected=localStorage.getItem('stranded-admin-hash');
+ if(!expected||await sha(document.getElementById('pw').value)!==expected){alert('Login failed');return}
+ document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;
+ const replays=JSON.parse(localStorage.getItem('stranded-replays')||'[]');
+ const list=document.getElementById('list');
+ replays.forEach((r,i)=>{const li=document.createElement('li');li.textContent=`#${i} ${r.startedAt} frames=${r.frames?.length}`;li.onclick=()=>document.getElementById('out').textContent=JSON.stringify(r,null,2);list.appendChild(li)});
+ if(!replays.length)list.innerHTML='<li>No replays stored yet</li>';
+};
+</script></body></html>
