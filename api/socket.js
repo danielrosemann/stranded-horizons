@@ -1,4 +1,4 @@
-import { createApp, attachSockets } from '../../server/src/index.js';
+import { createApp, attachSockets } from '../server/src/index.js';
 
 // Vercel-compatible entry: Vercel runs this as a serverless function, so the
 // Socket.IO server attaches per-invocation on the long-lived Node runtime.
