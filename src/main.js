@@ -23,6 +23,7 @@ import { cacheDOM, createShopUI, createHUD, createMenus } from './ui/UI.js';
 import { createAudioAdapter } from './audio/AudioAdapter.js';
 import { isSandbox, applySandbox, sandboxTick } from './simulation/SandboxSystem.js';
 import { tickProps } from './simulation/PropSystem.js';
+import { createReplay, recordFrame, exportReplay } from './simulation/ReplaySystem.js';
 import { sessionEnded } from '../telemetry-producer.js';
 
 // Renderer switch: ?renderer=25d selects the 2.5D foundation renderer. Default stays 2D.
@@ -71,6 +72,9 @@ window.addEventListener('resize', resize);
 resize();
 resetRun(state, meta, state.world, 0, true);
 if (isSandbox(location.search)) applySandbox(state);
+const replay = createReplay(0);
+window.__replay = replay;
+window.__exportReplay = () => exportReplay(replay);
 hud.showBestRun(bestRun);
 
 createShopUI(dom, state, {
@@ -166,6 +170,7 @@ loadAssets(assets).then(() => {
 function update(dt) {
   if (state.phase === 'playing') {
     state.timeMs += dt * 1000;
+    recordFrame(replay, state.timeMs, { shoot: !!input.shootHeld });
     finishReloadIfNeeded(state, ctx);
     handleMovement(state, input, dt);
     if (input.shootHeld) {
