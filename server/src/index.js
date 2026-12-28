@@ -115,3 +115,5 @@ if (!isVercel || process.env.RUN_STANDALONE === '1') {
   const port = Number(process.env.PORT || 3000);
   http.listen(port, () => console.log(`sh-server listening on :${port}`));
 }
+
+export default createApp();
