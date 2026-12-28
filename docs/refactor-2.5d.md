@@ -1,5 +1,7 @@
 # Refactor 2.5D notes (issue #8)
 
+How the renderer swap works, and how to add content without touching systems.
+
 ## Renderer swap
 `src/main.js` picks the renderer from `?renderer=`:
 - default / `?renderer=2d` → `src/rendering/Renderer2D.js` (pixel-faithful)

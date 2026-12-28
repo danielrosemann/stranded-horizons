@@ -1,9 +1,6 @@
-# Lizenz-Audit: mögliche Umstellung auf MIT
+# Licence audit: possible move to MIT
 
-Stand: 2026-10-24. Bestandsaufnahme, keine Rechtsberatung.
-Geprüft: `LICENSE`, `package.json`, `server/package.json`, `README.md`,
-`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `docker-compose.yml`, `vercel.json`,
-`game-v2.html`, `admin/index.html`, Git-Historie (`git log --all`).
+Audit as of 2026-10-24. Inventory only, not legal advice. The detailed findings below are kept in their original language.
 
 ## 1. Aktuelle Lizenzlage
 
