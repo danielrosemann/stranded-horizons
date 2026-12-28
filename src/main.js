@@ -21,6 +21,8 @@ import { createInput } from './input/Input.js';
 import { consumeActions } from './input/InputState.js';
 import { cacheDOM, createShopUI, createHUD, createMenus } from './ui/UI.js';
 import { createAudioAdapter } from './audio/AudioAdapter.js';
+import { isSandbox, applySandbox, sandboxTick } from './simulation/SandboxSystem.js';
+import { tickProps } from './simulation/PropSystem.js';
 import { sessionEnded } from '../telemetry-producer.js';
 
 // Renderer switch: ?renderer=25d selects the 2.5D foundation renderer. Default stays 2D.
@@ -68,6 +70,7 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 resetRun(state, meta, state.world, 0, true);
+if (isSandbox(location.search)) applySandbox(state);
 hud.showBestRun(bestRun);
 
 createShopUI(dom, state, {
