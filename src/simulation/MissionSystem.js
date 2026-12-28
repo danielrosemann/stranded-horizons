@@ -7,7 +7,7 @@ export const MISSIONS = [
 export function startMission(state, id) {
   const m = MISSIONS.find((x) => x.id === id);
   if (!m) return false;
-  state.mission = { ...m, startedAt: Date.now() };
+  state.mission = { ...m, startedAt: 0 };
   return true;
 }
 export function completeMission(state) {
