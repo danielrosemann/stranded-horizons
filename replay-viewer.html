@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Replay Viewer</title></head>
+<body style="font-family:system-ui;background:#0b1020;color:#e8ecf8;padding:16px">
+<h1>Stranded Horizons Replay Viewer</h1>
+<p>Paste replay JSON from window.__exportReplay()</p>
+<textarea id="in" rows="8" style="width:100%"></textarea>
+<button id="go">Inspect</button><pre id="out"></pre>
+<script>
+document.getElementById('go').onclick=()=>{
+ try{const r=JSON.parse(document.getElementById('in').value);
+ const counts={}; for(const f of r.frames) for(const e of f.events||[]) counts[e]=(counts[e]||0)+1;
+ document.getElementById('out').textContent=JSON.stringify({seed:r.seed,frames:r.frames.length,durationMs:r.frames.at(-1)?.t||0,events:counts},null,2);
+ }catch(e){document.getElementById('out').textContent='Invalid replay: '+e.message}
+};
+</script></body></html>
