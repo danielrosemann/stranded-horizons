@@ -29,3 +29,14 @@ export function buyMetaUpgrade(state, id, ctx) {
   ctx.bus.emit('sfx:buy');
   return true;
 }
+
+// Blessings: choose 1 of the drafted free upgrade levels after a wave.
+export function chooseBlessing(state, id, ctx) {
+  if (state.phase !== 'waveComplete') return false;
+  if (!Array.isArray(state.blessingDraft) || !state.blessingDraft.includes(id)) return false;
+  state.runUpgrades[id] = (state.runUpgrades[id] ?? 0) + 1;
+  state.blessingDraft = [];
+  recalculatePlayerDerivedStats(state);
+  ctx.bus.emit('sfx:buy');
+  return true;
+}

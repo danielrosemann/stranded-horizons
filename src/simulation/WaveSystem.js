@@ -2,6 +2,7 @@ import { GAME_CONFIG } from '../data/config.js';
 import { getWaveKillTarget } from '../core/GameState.js';
 import { spawnEnemyForWave } from './EnemySystem.js';
 import { updateHeat, heatLevel } from './HeatSystem.js';
+import { draftBlessings, waveTelegraph } from '../data/blessings.js';
 
 // ctx = { bus }
 export function updateWave(state, ctx) {
@@ -31,7 +32,8 @@ export function beginWave(state, waveNumber, ctx) {
   state.wave.spawnInterval = Math.max(GAME_CONFIG.wave.minSpawnInterval, GAME_CONFIG.wave.baseSpawnInterval - waveNumber * 65);
   if (waveNumber === 4 && !state.player.weaponIds.includes('shotgun')) state.player.weaponIds.push('shotgun');
   if (waveNumber === 7 && !state.player.weaponIds.includes('railgun')) state.player.weaponIds.push('railgun');
-  ctx.bus.emit('ui:waveStatus', 'Wave active — survive and clear enemies.');
+  state.wave.name = waveTelegraph(waveNumber);
+  ctx.bus.emit('ui:waveStatus', `Wave ${waveNumber}: ${state.wave.name}`);
 }
 
 export function beginNextWave(state, ctx) {
@@ -47,5 +49,7 @@ export function completeWave(state, ctx) {
   state.wave.prepEndAtMs = state.timeMs + GAME_CONFIG.wave.preparationDuration;
   state.phase = 'waveComplete';
   ctx.bus.emit('sfx:waveClear');
+  state.blessingDraft = draftBlessings(ctx.rng ?? Math.random);
   ctx.bus.emit('ui:waveComplete', bonus);
+  ctx.bus.emit('ui:blessingDraft', state.blessingDraft);
 }
