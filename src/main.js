@@ -55,7 +55,9 @@ if (rendererName === '3d') {
     .catch(() => { renderer = createRenderer25D(canvas); });
 }
 
-const rng = mulberry32((Math.random() * 0xffffffff) >>> 0);
+const seedParam = Number(params.get('seed'));
+const seed = Number.isFinite(seedParam) && params.get('seed') ? seedParam >>> 0 : (Math.random() * 0xffffffff) >>> 0;
+const rng = mulberry32(seed);
 const ctx = {
   rng, bus,
   persistMeta: () => { saveMeta(state.meta); },
@@ -72,7 +74,7 @@ window.addEventListener('resize', resize);
 resize();
 resetRun(state, meta, state.world, 0, true);
 if (isSandbox(location.search)) applySandbox(state);
-const replay = createReplay(0);
+const replay = createReplay(seed);
 window.__replay = replay;
 window.__exportReplay = () => exportReplay(replay);
 hud.showBestRun(bestRun);

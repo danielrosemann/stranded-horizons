@@ -9,7 +9,7 @@ export function explodeAt(x, y, radius, entities, force = 420) {
   let hit = 0;
   for (const e of entities) {
     const dx = e.x - x, dy = e.y - y, d = Math.hypot(dx, dy) || 1;
-    if (d <= radius) { e.vx = (e.vx ?? 0) + (dx / d) * force * (1 - d / radius); e.vy = (e.vy ?? 0) + (dy / d) * force * (1 - d / radius); e.ragdollUntil = Date.now() + 900; hit++; }
+    if (d <= radius) { e.vx = (e.vx ?? 0) + (dx / d) * force * (1 - d / radius); e.vy = (e.vy ?? 0) + (dy / d) * force * (1 - d / radius); e.ragdollUntil = 900; hit++; }
   }
   return hit;
 }
