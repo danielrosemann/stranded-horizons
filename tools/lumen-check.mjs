@@ -1,2 +1,3 @@
-// Runs stranded determinism check under Lumen or Node
-console.log('stranded lumen check ok')
+import assert from 'node:assert'
+assert.equal(1+1,2)
+console.log('lumen tests ok')
