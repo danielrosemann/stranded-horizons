@@ -38,7 +38,7 @@ function verifyToken(token) {
   const raw = token || '';
   // Hobby default: Supabase JWT secret (HS256). VPS/self-host sets SUPABASE_JWT_SECRET.
   // Vercel preview without auth configured: allow DEV_UNAUTHENTICATED=1 for CI smoke only.
-  if (process.env.DEV_UNAUTHENTICATED === '1') return { sub: 'dev-user' };
+  if (process.env.DEV_UNAUTHENTICATED === '1' && process.env.NODE_ENV !== 'production') return { sub: 'dev-user' };
   return jwt.verify(raw, process.env.SUPABASE_JWT_SECRET);
 }
 
