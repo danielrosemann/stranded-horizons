@@ -4,26 +4,43 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SH Admin — World</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<style>body{margin:0;font-family:system-ui}#map{height:90vh}.bar{padding:8px;background:#111;color:#fff}</style>
+<style>body{margin:0;font-family:system-ui}#map{height:90vh}.bar{padding:8px;background:#111;color:#fff}#login{padding:16px}#err{color:#c92a2a}</style>
 </head>
 <body>
 <div class="bar">Stranded Horizons admin — chunks coloured by efficiency (CRS.Simple). Admin auth via Supabase; all writes audited.</div>
-<div id="map"></div>
+<div id="login">
+  <p>Login required. Enter the admin token; chunk data is only fetched after login.</p>
+  <input id="token" type="password" placeholder="Admin token" autocomplete="current-password">
+  <button id="go" type="button">Login</button>
+  <p id="err" role="alert"></p>
+</div>
+<div id="map" hidden></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-// CRS.Simple: game units map 1:1. Admin fetches /admin/chunks from the server (same auth).
-const map = L.map('map', { crs: L.CRS.Simple, minZoom: -6 }).setView([0, 0], -3);
+// CRS.Simple: game units map 1:1. No data is fetched before login; the token
+// is sent as Bearer to /admin/chunks and never stored.
 function color(e) { return e >= 90 ? '#63e6be' : e >= 70 ? '#ffd43b' : e >= 50 ? '#ffa94d' : '#ff6b6b'; }
-async function load() {
-  const r = await fetch('/admin/chunks', { headers: { Authorization: 'Bearer ' + (window.SH_ADMIN_TOKEN || '') } });
+async function load(token) {
+  const r = await fetch('/admin/chunks', { headers: { Authorization: 'Bearer ' + token } });
+  if (!r.ok) throw new Error('Login failed: server answered ' + r.status);
   const chunks = await r.json();
+  document.getElementById('login').hidden = true;
+  const mapEl = document.getElementById('map');
+  mapEl.hidden = false;
+  const map = L.map('map', { crs: L.CRS.Simple, minZoom: -6 }).setView([0, 0], -3);
   chunks.forEach((c) => {
     const s = 200;
     L.rectangle([[c.world_y - s / 2, c.world_x - s / 2], [c.world_y + s / 2, c.world_x + s / 2]],
       { color: color(c.efficiency_cached) }).addTo(map).bindPopup(JSON.stringify(c));
   });
 }
-load().catch(() => {});
+document.getElementById('go').addEventListener('click', () => {
+  const token = document.getElementById('token').value.trim();
+  const err = document.getElementById('err');
+  if (!token) { err.textContent = 'Enter the admin token first.'; return; }
+  err.textContent = '';
+  load(token).catch((e) => { err.textContent = e.message; });
+});
 </script>
 </body>
 </html>

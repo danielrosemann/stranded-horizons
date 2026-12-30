@@ -77,6 +77,14 @@ if (isSandbox(location.search)) applySandbox(state);
 const replay = createReplay(seed);
 window.__replay = replay;
 window.__exportReplay = () => exportReplay(replay);
+document.getElementById('exportReplay')?.addEventListener('click', () => {
+  const blob = new Blob([exportReplay(replay)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `stranded-replay-${seed}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
 hud.showBestRun(bestRun);
 
 createShopUI(dom, state, {
