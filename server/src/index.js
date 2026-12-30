@@ -65,25 +65,26 @@ export function attachSockets(http, opts = {}) {
 
   io.on('connection', (socket) => {
     const uid = () => socket.data.userId;
+    const reply = (ack, result) => { if (typeof ack === 'function') ack(result); };
     socket.on('chunk:get', async (ack) => {
-      try { ack({ ok: true, base: await assignChunk(uid()) }); }
-      catch (e) { ack({ ok: false, error: e.message === 'world_full' ? 'world_full' : 'chunk_failed' }); }
+      try { reply(ack, { ok: true, base: await assignChunk(uid()) }); }
+      catch (e) { reply(ack, { ok: false, error: e.message === 'world_full' ? 'world_full' : 'chunk_failed' }); }
     });
     socket.on('place', async (msg, ack) => {
-      try { ack(await placeBuilding(uid(), msg)); }
-      catch { ack({ ok: false, error: 'place_failed' }); }
+      try { reply(ack, await placeBuilding(uid(), msg)); }
+      catch { reply(ack, { ok: false, error: 'place_failed' }); }
     });
     socket.on('booster:activate', async (ack) => {
-      try { ack(await activateBooster(uid())); }
-      catch { ack({ ok: false, error: 'booster_failed' }); }
+      try { reply(ack, await activateBooster(uid())); }
+      catch { reply(ack, { ok: false, error: 'booster_failed' }); }
     });
     socket.on('link:request', async (msg, ack) => {
-      try { ack(await requestLink(uid(), msg?.targetBaseId)); }
-      catch { ack({ ok: false, error: 'link_failed' }); }
+      try { reply(ack, await requestLink(uid(), msg?.targetBaseId)); }
+      catch { reply(ack, { ok: false, error: 'link_failed' }); }
     });
     socket.on('link:confirm', async (msg, ack) => {
-      try { ack(await confirmLink(uid(), msg?.otherBaseId, msg?.accept !== false)); }
-      catch { ack({ ok: false, error: 'link_failed' }); }
+      try { reply(ack, await confirmLink(uid(), msg?.otherBaseId, msg?.accept !== false)); }
+      catch { reply(ack, { ok: false, error: 'link_failed' }); }
     });
     // Admin console (server re-checks admin flag on every command).
     socket.on('admin:cmd', async (msg, ack) => {
@@ -91,13 +92,13 @@ export function attachSockets(http, opts = {}) {
         const me = (await db.query(
           `select (select count(*) from admin_allowlist where user_id = $1) > 0 as is_admin`, [uid()]
         )).rows[0]?.is_admin;
-        if (!me) { ack({ ok: false, error: 'forbidden' }); return; }
+        if (!me) { reply(ack, { ok: false, error: 'forbidden' }); return; }
         const [cmd, ...rest] = String(msg?.line || '').trim().split(/\s+/);
         await db.query('insert into admin_audit (admin_id, action, payload_json) values ($1,$2,$3)',
           [uid(), cmd || 'noop', JSON.stringify({ line: msg?.line || '' })]);
         if (pub) await pub.publish('chunk:update', JSON.stringify({ by: uid(), cmd: cmd || 'noop' }));
-        ack({ ok: true, ran: cmd || 'noop', args: rest });
-      } catch { ack({ ok: false, error: 'admin_failed' }); }
+        reply(ack, { ok: true, ran: cmd || 'noop', args: rest });
+      } catch { reply(ack, { ok: false, error: 'admin_failed' }); }
     });
   });
 
