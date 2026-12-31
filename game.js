@@ -826,6 +826,26 @@ class Game {
         this.wave.prepEndAt = now + GAME_CONFIG.wave.preparationDuration;
         this.gameState = 'waveComplete';
         this.playTone(920, 0.08, 'triangle');
+        this.spawnConfetti();
+    }
+
+    // Fun feature (Daniel, 2026-12-31): confetti rain on wave clear.
+    spawnConfetti() {
+        const colors = ['#ffd43b', '#ff6b6b', '#4dabf7', '#51cf66', '#a78bfa', '#f783ac'];
+        for (let i = 0; i < 120; i++) {
+            const life = 1.2 + Math.random() * 1.4;
+            this.particles.push({
+                x: Math.random() * this.canvas.width,
+                y: -10 - Math.random() * 120,
+                dx: -40 + Math.random() * 80,
+                dy: 60 + Math.random() * 120,
+                grav: 160,
+                size: 3 + Math.random() * 5,
+                life,
+                maxLife: life,
+                color: colors[i % colors.length]
+            });
+        }
     }
 
     spawnEnemyForWave() {
@@ -945,6 +965,7 @@ class Game {
     updateParticles(delta) {
         this.particles.forEach((p) => {
             p.x += p.dx * delta;
+            if (p.grav) p.dy += p.grav * delta;
             p.y += p.dy * delta;
             p.life -= delta;
         });
