@@ -669,8 +669,9 @@ class Game {
 
         if (this.gameState === 'playing') {
             this.update(delta, timestamp);
-        } else if (this.gameState === 'waveComplete' && timestamp >= this.wave.prepEndAt) {
-            this.beginNextWave();
+        } else if (this.gameState === 'waveComplete') {
+            this.updateParticles(delta);
+            if (timestamp >= this.wave.prepEndAt) this.beginNextWave();
         }
 
         this.render(delta);
