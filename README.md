@@ -197,3 +197,7 @@ Damit kannst du 1000 SpigotMC Maps aus deiner MineHub Zeit importieren. Unendlic
 2. Diese Woche: Feste Chunk Vergabe + Effizienz Formel implementieren
 3. Nächste Woche: Admin Panel von infra-pilot kopieren und als `/admin` wiederverwenden
 4. Danach: MC Import Python Skript
+---
+
+Built by Daniel Rosemann near Frankfurt. Issues and PRs welcome.
+Voluntary support only, no SLAs. — Daniel
